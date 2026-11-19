@@ -13,6 +13,8 @@ import { useAuth } from '@/auth/auth-context';
 import { LoginPage } from '@/auth/LoginPage';
 import { DepartmentsPage } from '@/features/departments/DepartmentsPage';
 import { OfficesPage } from '@/features/offices/OfficesPage';
+import { SetupGate } from '@/features/setup/SetupGate';
+import { SetupPage } from '@/features/setup/SetupPage';
 
 function Placeholder({
   title,
@@ -101,46 +103,49 @@ function AuthenticatedLayout(): ReactElement {
 function App(): ReactElement {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route element={<AuthenticatedLayout />}>
-        <Route path="/offices" element={<OfficesPage />} />
-        <Route path="/departments" element={<DepartmentsPage />} />
-        <Route
-          path="/"
-          element={
-            <Placeholder
-              title="Welcome to Menu Administration"
-              description="Your place to manage menus and meal orders."
-            />
-          }
-        />
-        <Route
-          path="/menus"
-          element={
-            <Placeholder
-              title="Menus"
-              description="Menu management is coming soon."
-            />
-          }
-        />
-        <Route
-          path="/orders"
-          element={
-            <Placeholder
-              title="Orders"
-              description="Meal orders are coming soon."
-            />
-          }
-        />
-        <Route
-          path="*"
-          element={
-            <Placeholder
-              title="Page not found"
-              description="Use the links below to find your way back."
-            />
-          }
-        />
+      <Route element={<SetupGate />}>
+        <Route path="/setup" element={<SetupPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<AuthenticatedLayout />}>
+          <Route path="/offices" element={<OfficesPage />} />
+          <Route path="/departments" element={<DepartmentsPage />} />
+          <Route
+            path="/"
+            element={
+              <Placeholder
+                title="Welcome to Menu Administration"
+                description="Your place to manage menus and meal orders."
+              />
+            }
+          />
+          <Route
+            path="/menus"
+            element={
+              <Placeholder
+                title="Menus"
+                description="Menu management is coming soon."
+              />
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <Placeholder
+                title="Orders"
+                description="Meal orders are coming soon."
+              />
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <Placeholder
+                title="Page not found"
+                description="Use the links below to find your way back."
+              />
+            }
+          />
+        </Route>
       </Route>
     </Routes>
   );
