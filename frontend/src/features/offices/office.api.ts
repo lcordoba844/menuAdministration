@@ -1,16 +1,10 @@
-import { isCancel } from 'axios';
 import type { AxiosInstance } from 'axios';
 
-import { toApiError } from '@/api/api-error';
+import { throwApiError } from '@/api/api-error';
 import type {
   Office,
   SaveOfficeRequest,
 } from '@/features/offices/office.types';
-
-const errorMessages = {
-  400: 'Check the office details and try again.',
-  404: 'This office is no longer available. Refresh the list and try again.',
-};
 
 export class OfficeApi {
   private readonly api: AxiosInstance;
@@ -24,8 +18,7 @@ export class OfficeApi {
       const { data } = await this.api.get<Office[]>('/offices', { signal });
       return data;
     } catch (error) {
-      if (isCancel(error)) throw error;
-      throw toApiError(error, errorMessages);
+      throwApiError(error);
     }
   }
 
@@ -34,7 +27,7 @@ export class OfficeApi {
       const { data } = await this.api.post<Office>('/offices', input);
       return data;
     } catch (error) {
-      throw toApiError(error, errorMessages);
+      throwApiError(error);
     }
   }
 
@@ -43,7 +36,7 @@ export class OfficeApi {
       const { data } = await this.api.put<Office>(`/offices/${id}`, input);
       return data;
     } catch (error) {
-      throw toApiError(error, errorMessages);
+      throwApiError(error);
     }
   }
 
@@ -51,7 +44,7 @@ export class OfficeApi {
     try {
       await this.api.delete(`/offices/${id}`);
     } catch (error) {
-      throw toApiError(error, errorMessages);
+      throwApiError(error);
     }
   }
 }

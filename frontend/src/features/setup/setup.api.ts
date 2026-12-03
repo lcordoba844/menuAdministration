@@ -1,17 +1,11 @@
-import { isCancel } from 'axios';
 import type { AxiosInstance } from 'axios';
 
-import { toApiError } from '@/api/api-error';
+import { throwApiError } from '@/api/api-error';
 import type {
   CompleteSetupRequest,
   CompleteSetupResponse,
   SetupStatus,
 } from '@/features/setup/setup.types';
-
-const errorMessages = {
-  400: 'Enter a valid email and a password of at least 8 characters.',
-  409: 'Platform setup is already complete. Please sign in.',
-};
 
 export class SetupApi {
   private readonly api: AxiosInstance;
@@ -27,8 +21,7 @@ export class SetupApi {
       });
       return data;
     } catch (error) {
-      if (isCancel(error)) throw error;
-      throw toApiError(error, errorMessages);
+      throwApiError(error);
     }
   }
 
@@ -42,7 +35,7 @@ export class SetupApi {
       );
       return data;
     } catch (error) {
-      throw toApiError(error, errorMessages);
+      throwApiError(error);
     }
   }
 }

@@ -1,16 +1,10 @@
-import { isCancel } from 'axios';
 import type { AxiosInstance } from 'axios';
 
-import { toApiError } from '@/api/api-error';
+import { throwApiError } from '@/api/api-error';
 import type {
   Department,
   SaveDepartmentRequest,
 } from '@/features/departments/department.types';
-
-const errorMessages = {
-  400: 'Check the department details and try again.',
-  404: 'This department is no longer available. Refresh the list and try again.',
-};
 
 export class DepartmentApi {
   private readonly api: AxiosInstance;
@@ -26,8 +20,7 @@ export class DepartmentApi {
       });
       return data;
     } catch (error) {
-      if (isCancel(error)) throw error;
-      throw toApiError(error, errorMessages);
+      throwApiError(error);
     }
   }
 
@@ -36,7 +29,7 @@ export class DepartmentApi {
       const { data } = await this.api.post<Department>('/departments', input);
       return data;
     } catch (error) {
-      throw toApiError(error, errorMessages);
+      throwApiError(error);
     }
   }
 
@@ -51,7 +44,7 @@ export class DepartmentApi {
       );
       return data;
     } catch (error) {
-      throw toApiError(error, errorMessages);
+      throwApiError(error);
     }
   }
 
@@ -59,7 +52,7 @@ export class DepartmentApi {
     try {
       await this.api.delete(`/departments/${id}`);
     } catch (error) {
-      throw toApiError(error, errorMessages);
+      throwApiError(error);
     }
   }
 }

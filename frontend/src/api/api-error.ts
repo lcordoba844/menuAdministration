@@ -1,22 +1,35 @@
 import axios from 'axios';
 
-const defaultMessages: Readonly<Record<number, string>> = {
-  401: 'Please sign in again.',
-  403: 'You do not have permission to perform this action.',
-  409: 'This action conflicts with an existing record.',
-};
+export abstract class ApiError extends Error {
+  readonly status: number | undefined;
 
-export function toApiError(
-  error: unknown,
-  messages: Readonly<Partial<Record<number, string>>>,
-): Error {
+  constructor(message: string, status?: number, cause?: unknown) {
+    super(message, { cause });
+    this.status = status;
+  }
+}
+
+export class ApplicationError extends ApiError {
+  override name = 'ApplicationError';
+}
+
+export class ApiFailureError extends ApiError {
+  override name = 'ApiFailureError';
+}
+
+export function throwApiError(error: unknown): never {
+  if (axios.isCancel(error)) throw error;
+  if (error instanceof ApiError) throw error;
+
   const status = axios.isAxiosError(error) ? error.response?.status : undefined;
-  const message =
-    status === undefined
-      ? undefined
-      : (messages[status] ?? defaultMessages[status]);
+  const ErrorClass =
+    status !== undefined && status >= 400 && status < 500
+      ? ApplicationError
+      : ApiFailureError;
 
-  return new Error(message ?? 'An error occurred. Please try again later.', {
-    cause: error,
-  });
+  throw new ErrorClass(
+    'Unable to complete the request. Please try again.',
+    status,
+    error,
+  );
 }

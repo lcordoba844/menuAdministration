@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { useState } from 'react';
 import type { ReactElement, SubmitEvent } from 'react';
 import { Navigate } from 'react-router';
@@ -22,23 +21,12 @@ export function LoginPage(): ReactElement {
     try {
       await login(email.trim(), password);
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        showSnackbar(
-          'error',
-          error.response?.status === 401
-            ? 'Invalid credentials.'
-            : error.response?.status === 400
-              ? 'Enter a valid email address and password.'
-              : 'Unable to sign in. Please try again.',
-        );
-      } else {
-        showSnackbar(
-          'error',
-          error instanceof Error
-            ? error.message
-            : 'Unable to sign in. Please try again.',
-        );
-      }
+      showSnackbar(
+        'error',
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred.',
+      );
     } finally {
       setPending(false);
     }
