@@ -1,25 +1,24 @@
-import { useState } from 'react';
-import type { ReactElement, SubmitEvent } from 'react';
+import type { ReactElement } from 'react';
 import { Navigate } from 'react-router';
 
-import { useAuth } from '@/auth/auth-context';
+import type { LoginRequest } from '@/auth/auth.schemas';
+import { useLoginViewModel } from '@/auth/useLoginViewModel';
 import { useSnackbar } from '@/components/snackbar-context';
 
 export function LoginPage(): ReactElement {
-  const { status, login } = useAuth();
+  const viewModel = useLoginViewModel();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = viewModel.form;
   const { showSnackbar } = useSnackbar();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [pending, setPending] = useState(false);
 
-  if (status === 'authenticated') return <Navigate to="/" replace />;
+  if (viewModel.status === 'authenticated') return <Navigate to="/" replace />;
 
-  async function onSubmit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
-    event.preventDefault();
-    if (pending) return;
-    setPending(true);
+  async function onSubmit(input: LoginRequest): Promise<void> {
     try {
-      await login(email.trim(), password);
+      await viewModel.signIn(input);
     } catch (error) {
       showSnackbar(
         'error',
@@ -27,8 +26,6 @@ export function LoginPage(): ReactElement {
           ? error.message
           : 'An unexpected error occurred.',
       );
-    } finally {
-      setPending(false);
     }
   }
 
@@ -40,56 +37,77 @@ export function LoginPage(): ReactElement {
             <h1 className="text-3xl font-bold">Sign in</h1>
           </div>
           <form
+            noValidate
             onSubmit={(event) => {
-              void onSubmit(event);
+              void handleSubmit(onSubmit)(event);
             }}
             className="flex flex-col gap-4"
-            aria-busy={pending}
+            aria-busy={isSubmitting}
           >
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1">
               <label htmlFor="email" className="font-medium">
                 Email
               </label>
               <input
                 id="email"
-                name="email"
                 type="email"
                 autoComplete="username"
-                required
-                className="input w-full"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                disabled={pending}
+                className={`input w-full ${errors.email ? 'input-error' : ''}`}
+                {...register('email')}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={
+                  errors.email ? 'login-email-error' : undefined
+                }
+                disabled={isSubmitting}
               />
+              {errors.email && (
+                <p
+                  id="login-email-error"
+                  className="validator-hint visible mt-0 text-error"
+                  role="alert"
+                >
+                  {errors.email.message}
+                </p>
+              )}
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1">
               <label htmlFor="password" className="font-medium">
                 Password
               </label>
               <input
                 id="password"
-                name="password"
                 type="password"
                 autoComplete="current-password"
-                required
-                className="input w-full"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                disabled={pending}
+                className={`input w-full ${errors.password ? 'input-error' : ''}`}
+                {...register('password')}
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={
+                  errors.password ? 'login-password-error' : undefined
+                }
+                disabled={isSubmitting}
               />
+              {errors.password && (
+                <p
+                  id="login-password-error"
+                  className="validator-hint visible mt-0 text-error"
+                  role="alert"
+                >
+                  {errors.password.message}
+                </p>
+              )}
             </div>
             <button
               type="submit"
               className="btn btn-primary mt-2"
-              disabled={pending}
+              disabled={isSubmitting}
             >
-              {pending && (
+              {isSubmitting && (
                 <span
                   className="loading loading-spinner loading-sm"
                   aria-hidden="true"
                 />
               )}
-              {pending ? 'Signing in…' : 'Sign in'}
+              {isSubmitting ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
         </div>

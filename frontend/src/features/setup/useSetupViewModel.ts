@@ -1,18 +1,18 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useMemo } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import type { UseFormReturn } from 'react-hook-form';
 
 import { publicApi } from '@/api/client';
 import { SetupApi } from '@/features/setup/setup.api';
+import { setupFormSchema } from '@/features/setup/setup.schemas';
 import type {
   CompleteSetupRequest,
   CompleteSetupResponse,
   SetupFormValues,
   SetupStatus,
 } from '@/features/setup/setup.schemas';
-import { createSetupRules } from '@/features/setup/setup.validation';
-import type { SetupRules } from '@/features/setup/setup.validation';
 import {
   setupStatusKey,
   useSetupStatus,
@@ -20,7 +20,6 @@ import {
 
 interface SetupViewModel {
   form: UseFormReturn<SetupFormValues>;
-  rules: SetupRules;
   setupRequired: boolean | undefined;
   isLoading: boolean;
   completeSetup: (input: CompleteSetupRequest) => Promise<void>;
@@ -31,6 +30,7 @@ export function useSetupViewModel(): SetupViewModel {
   const queryClient = useQueryClient();
   const status = useSetupStatus();
   const form = useForm<SetupFormValues>({
+    resolver: zodResolver(setupFormSchema),
     mode: 'onTouched',
     reValidateMode: 'onChange',
     shouldUnregister: false,
@@ -41,7 +41,14 @@ export function useSetupViewModel(): SetupViewModel {
       confirmation: '',
     },
   });
-  const rules = createSetupRules(form);
+  const password = useWatch({ control: form.control, name: 'password' });
+  const { getFieldState, trigger } = form;
+  useEffect(() => {
+    const confirmation = getFieldState('confirmation');
+    if (confirmation.isTouched || confirmation.invalid) {
+      void trigger('confirmation');
+    }
+  }, [password, getFieldState, trigger]);
 
   const completion = useMutation({
     mutationFn: async (
@@ -69,7 +76,6 @@ export function useSetupViewModel(): SetupViewModel {
 
   return {
     form,
-    rules,
     setupRequired: status.data?.setupRequired,
     isLoading,
     completeSetup,

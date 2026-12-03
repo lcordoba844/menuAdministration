@@ -9,18 +9,15 @@ import type {
   CompleteSetupRequest,
   SetupFormValues,
 } from '@/features/setup/setup.schemas';
-import type { SetupRules } from '@/features/setup/setup.validation';
 
 const steps = ['Language', 'Account', 'Next steps'];
 
 interface SetupWizardProps {
-  rules: SetupRules;
   isSaving: boolean;
   onSave: (input: CompleteSetupRequest) => Promise<void>;
 }
 
 export function SetupWizard({
-  rules,
   isSaving,
   onSave,
 }: SetupWizardProps): ReactElement {
@@ -68,8 +65,8 @@ export function SetupWizard({
         aria-busy={isBusy}
       >
         <fieldset disabled={isBusy} className="flex flex-col gap-4">
-          {step === 0 && <SetupLanguageStep rules={rules.language} />}
-          {step === 1 && <SetupAccountStep rules={rules} />}
+          {step === 0 && <SetupLanguageStep />}
+          {step === 1 && <SetupAccountStep />}
           {step === 2 && <SetupNextStepsStep />}
         </fieldset>
         <div className="mt-2 flex justify-between gap-3">

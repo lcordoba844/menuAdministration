@@ -2,15 +2,8 @@ import type { ReactElement } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import type { SetupFormValues } from '@/features/setup/setup.schemas';
-import type { SetupRules } from '@/features/setup/setup.validation';
 
-interface SetupAccountStepProps {
-  rules: Pick<SetupRules, 'email' | 'password' | 'confirmation'>;
-}
-
-export function SetupAccountStep({
-  rules,
-}: SetupAccountStepProps): ReactElement {
+export function SetupAccountStep(): ReactElement {
   const {
     register,
     formState: { errors },
@@ -27,7 +20,7 @@ export function SetupAccountStep({
           type="email"
           autoComplete="username"
           className={`input w-full ${errors.email ? 'input-error' : ''}`}
-          {...register('email', rules.email)}
+          {...register('email')}
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? 'setup-email-error' : undefined}
         />
@@ -50,7 +43,7 @@ export function SetupAccountStep({
           type="password"
           autoComplete="new-password"
           className={`input w-full ${errors.password ? 'input-error' : ''}`}
-          {...register('password', rules.password)}
+          {...register('password')}
           aria-invalid={Boolean(errors.password)}
           aria-describedby={
             errors.password ? 'setup-password-error' : undefined
@@ -75,7 +68,7 @@ export function SetupAccountStep({
           type="password"
           autoComplete="new-password"
           className={`input w-full ${errors.confirmation ? 'input-error' : ''}`}
-          {...register('confirmation', rules.confirmation)}
+          {...register('confirmation')}
           aria-invalid={Boolean(errors.confirmation)}
           aria-describedby={
             errors.confirmation ? 'setup-confirmation-error' : undefined

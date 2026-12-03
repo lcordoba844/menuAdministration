@@ -2,17 +2,10 @@ import type { ReactElement } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import type { SetupFormValues } from '@/features/setup/setup.schemas';
-import type { SetupRules } from '@/features/setup/setup.validation';
 
 const languages = [{ value: 'en', label: 'English' }];
 
-interface SetupLanguageStepProps {
-  rules: SetupRules['language'];
-}
-
-export function SetupLanguageStep({
-  rules,
-}: SetupLanguageStepProps): ReactElement {
+export function SetupLanguageStep(): ReactElement {
   const { register } = useFormContext<SetupFormValues>();
   return (
     <>
@@ -23,7 +16,7 @@ export function SetupLanguageStep({
         <select
           id="setup-language"
           className="select w-full"
-          {...register('language', rules)}
+          {...register('language')}
           aria-describedby="language-help"
         >
           {languages.map((option) => (

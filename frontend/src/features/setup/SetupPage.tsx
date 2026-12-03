@@ -39,11 +39,7 @@ export function SetupPage(): ReactElement {
         <div className="card-body gap-6">
           <h1 className="text-3xl font-bold">Platform Setup</h1>
           <FormProvider {...viewModel.form}>
-            <SetupWizard
-              rules={viewModel.rules}
-              isSaving={viewModel.isLoading}
-              onSave={save}
-            />
+            <SetupWizard isSaving={viewModel.isLoading} onSave={save} />
           </FormProvider>
         </div>
       </div>

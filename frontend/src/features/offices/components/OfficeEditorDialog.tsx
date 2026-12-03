@@ -1,8 +1,10 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Check } from 'lucide-react';
-import { useState } from 'react';
-import type { ReactElement, SubmitEvent } from 'react';
+import type { ReactElement } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { ModalDialog } from '@/components/ModalDialog';
+import { saveOfficeSchema } from '@/features/offices/office.schemas';
 import type {
   Office,
   SaveOfficeRequest,
@@ -20,22 +22,18 @@ const fields = [
   {
     name: 'name',
     label: 'Office name',
-    maxLength: 100,
   },
   {
     name: 'city',
     label: 'City',
-    maxLength: 100,
   },
   {
     name: 'country',
     label: 'Country',
-    maxLength: 100,
   },
   {
     name: 'address',
     label: 'Street address',
-    maxLength: 255,
   },
 ] as const;
 
@@ -46,46 +44,48 @@ export function OfficeEditorDialog({
   onSave,
   onClose,
 }: OfficeEditorDialogProps): ReactElement {
-  const [values, setValues] = useState<SaveOfficeRequest>(
-    office ?? { name: '', city: '', country: '', address: '' },
-  );
-  const [validationError, setValidationError] = useState('');
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SaveOfficeRequest>({
+    resolver: zodResolver(saveOfficeSchema),
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
+    defaultValues: {
+      name: office?.name ?? '',
+      city: office?.city ?? '',
+      country: office?.country ?? '',
+      address: office?.address ?? '',
+    },
+  });
+  const isBusy = isSaving || isSubmitting;
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
+  async function save(input: SaveOfficeRequest): Promise<void> {
     if (isSaving) return;
-    const input = {
-      name: values.name.trim(),
-      city: values.city.trim(),
-      country: values.country.trim(),
-      address: values.address.trim(),
-    };
-    if (Object.values(input).some((value) => value.length === 0)) {
-      setValidationError(
-        'Complete every field with a value other than spaces.',
-      );
-      return;
-    }
-    setValidationError('');
-    void onSave(input);
+    await onSave(input);
   }
 
   return (
     <ModalDialog
       isOpen={isOpen}
       title={office ? 'Edit office' : 'Create office'}
-      isBusy={isSaving}
+      isBusy={isBusy}
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} aria-busy={isSaving}>
+      <form
+        noValidate
+        onSubmit={(event) => void handleSubmit(save)(event)}
+        aria-busy={isBusy}
+      >
         <p className="mb-4 text-sm text-base-content/60">
           All fields are required.
         </p>
-        <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
+        <fieldset disabled={isBusy} className="grid gap-4 sm:grid-cols-2">
           {fields.map((field) => (
             <div
               key={field.name}
-              className={`flex flex-col gap-2 ${field.name === 'address' ? 'sm:col-span-2' : ''}`}
+              className={`flex flex-col gap-1 ${field.name === 'address' ? 'sm:col-span-2' : ''}`}
             >
               <label
                 htmlFor={`office-${field.name}`}
@@ -95,31 +95,30 @@ export function OfficeEditorDialog({
               </label>
               <input
                 id={`office-${field.name}`}
-                name={field.name}
                 type="text"
-                className="input w-full"
-                required
-                maxLength={field.maxLength}
+                className={`input w-full ${errors[field.name] ? 'input-error' : ''}`}
                 autoFocus={field.name === 'name'}
-                value={values[field.name]}
-                onChange={(event) =>
-                  setValues((previous) => ({
-                    ...previous,
-                    [field.name]: event.target.value,
-                  }))
+                {...register(field.name)}
+                aria-invalid={Boolean(errors[field.name])}
+                aria-describedby={
+                  errors[field.name] ? `office-${field.name}-error` : undefined
                 }
               />
+              {errors[field.name] && (
+                <p
+                  id={`office-${field.name}-error`}
+                  className="validator-hint visible mt-0 text-error"
+                  role="alert"
+                >
+                  {errors[field.name]?.message}
+                </p>
+              )}
             </div>
           ))}
         </fieldset>
-        {validationError && (
-          <p role="alert" className="mt-4 text-sm text-error">
-            {validationError}
-          </p>
-        )}
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="submit" className="btn btn-primary" disabled={isSaving}>
-            {isSaving ? (
+          <button type="submit" className="btn btn-primary" disabled={isBusy}>
+            {isBusy ? (
               <span
                 className="loading loading-spinner loading-sm"
                 aria-hidden="true"
@@ -127,7 +126,7 @@ export function OfficeEditorDialog({
             ) : (
               <Check size={18} aria-hidden="true" />
             )}
-            {isSaving ? 'Saving…' : 'Save'}
+            {isBusy ? 'Saving…' : 'Save'}
           </button>
         </div>
       </form>

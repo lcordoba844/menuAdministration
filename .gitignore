@@ -20,13 +20,14 @@ build/
 coverage/
 .nyc_output/
 
-# VS Code workspace settings
+# Workspace settings
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
 .history/
+.zed/*
 
 # Node Js Dependencies
 node_modules/
