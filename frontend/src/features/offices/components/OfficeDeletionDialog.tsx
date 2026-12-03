@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { ModalDialog } from '@/components/ModalDialog';
-import type { Office } from '@/features/offices/office.types';
+import type { Office } from '@/features/offices/office.schemas';
 
 interface OfficeDeletionDialogProps {
   isOpen: boolean;

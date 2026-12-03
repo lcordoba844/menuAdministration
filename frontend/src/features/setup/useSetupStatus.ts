@@ -3,7 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 
 import { publicApi } from '@/api/client';
 import { SetupApi } from '@/features/setup/setup.api';
-import type { SetupStatus } from '@/features/setup/setup.types';
+import type { SetupStatus } from '@/features/setup/setup.schemas';
 
 export const setupStatusKey = ['setup-status'] as const;
 

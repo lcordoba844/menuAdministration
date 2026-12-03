@@ -5,7 +5,7 @@ import { Navigate } from 'react-router';
 import { useAuth } from '@/auth/auth-context';
 import { useSnackbar } from '@/components/snackbar-context';
 import { SetupWizard } from '@/features/setup/components/SetupWizard';
-import type { CompleteSetupRequest } from '@/features/setup/setup.types';
+import type { CompleteSetupRequest } from '@/features/setup/setup.schemas';
 import { useSetupViewModel } from '@/features/setup/useSetupViewModel';
 
 export function SetupPage(): ReactElement {

@@ -6,7 +6,7 @@ import { ModalDialog } from '@/components/ModalDialog';
 import type {
   Department,
   SaveDepartmentRequest,
-} from '@/features/departments/department.types';
+} from '@/features/departments/department.schemas';
 
 interface DepartmentEditorDialogProps {
   isOpen: boolean;

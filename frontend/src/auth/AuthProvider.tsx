@@ -7,10 +7,10 @@ import {
 } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
-import { throwApiError } from '@/api/api-error';
 import { configureAuth, createApiClient, publicApi } from '@/api/client';
 import { QueryProvider } from '@/api/QueryProvider';
 import { AuthContext } from '@/auth/auth-context';
+import { AuthApi } from '@/auth/auth.api';
 import {
   clearSession,
   readSession,
@@ -60,6 +60,7 @@ export function AuthProvider({
 
   // Each provider owns its API client and session callbacks.
   const [api] = useState(createApiClient);
+  const [authApi] = useState(() => new AuthApi(publicApi));
 
   useLayoutEffect(
     () => configureAuth(api, syncSession, handleUnauthorized),
@@ -98,14 +99,12 @@ export function AuthProvider({
   async function login(email: string, password: string): Promise<void> {
     syncSession();
     const revision = revisionRef.current;
-    const { data } = await publicApi
-      .post<{ jwt: string }>('/auth/login', { email, password })
-      .catch(throwApiError);
+    const jwt = await authApi.login(email, password);
     syncSession();
     if (revisionRef.current !== revision) {
       throw new Error('Your session changed. Please try again.');
     }
-    updateSession(saveSession(data.jwt));
+    updateSession(saveSession(jwt));
   }
 
   return (

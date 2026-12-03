@@ -1,7 +1,7 @@
 import { Network, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { ReactElement } from 'react';
 
-import type { Department } from '@/features/departments/department.types';
+import type { Department } from '@/features/departments/department.schemas';
 
 interface DepartmentListProps {
   departments: Department[];

@@ -6,7 +6,7 @@ import { OfficeApi } from '@/features/offices/office.api';
 import type {
   Office,
   SaveOfficeRequest,
-} from '@/features/offices/office.types';
+} from '@/features/offices/office.schemas';
 
 const listKey = ['offices'] as const;
 

@@ -9,7 +9,7 @@ import { DepartmentList } from '@/features/departments/components/DepartmentList
 import type {
   Department,
   SaveDepartmentRequest,
-} from '@/features/departments/department.types';
+} from '@/features/departments/department.schemas';
 import { useDepartmentsViewModel } from '@/features/departments/useDepartmentsViewModel';
 
 type PageAction =

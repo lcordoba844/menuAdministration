@@ -10,7 +10,7 @@ import type {
   CompleteSetupResponse,
   SetupFormValues,
   SetupStatus,
-} from '@/features/setup/setup.types';
+} from '@/features/setup/setup.schemas';
 import { createSetupRules } from '@/features/setup/setup.validation';
 import type { SetupRules } from '@/features/setup/setup.validation';
 import {

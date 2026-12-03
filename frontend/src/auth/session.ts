@@ -1,16 +1,16 @@
 import { jwtDecode } from 'jwt-decode';
+import type * as z from 'zod';
+
+import { throwApiError } from '@/api/api-error';
+import { authPayloadSchema } from '@/auth/auth.schemas';
 
 export interface Session {
   jwt: string;
-  user: { id: string; role: 'USER' | 'ADMIN' };
+  user: { id: string; role: AuthPayload['role'] };
   expiresAt: number;
 }
 
-interface AuthPayload {
-  userId: string;
-  role: Session['user']['role'];
-  exp: number;
-}
+type AuthPayload = z.infer<typeof authPayloadSchema>;
 
 export const SESSION_STORAGE_KEY = 'menu-administration.jwt';
 
@@ -18,7 +18,9 @@ export function decodeSession(jwt: string | null): Session | null {
   if (!jwt) return null;
 
   try {
-    const { userId, role, exp } = jwtDecode<AuthPayload>(jwt);
+    const { userId, role, exp } = authPayloadSchema.parse(
+      jwtDecode<unknown>(jwt),
+    );
     if (!Number.isFinite(exp) || exp * 1000 <= Date.now()) return null;
 
     return { jwt, user: { id: userId, role }, expiresAt: exp * 1000 };
@@ -41,9 +43,7 @@ export function readSession(): Session | null {
 export function saveSession(jwt: string): Session {
   const next = decodeSession(jwt);
   if (!next)
-    throw new Error(
-      'The server returned an invalid session. Please try again.',
-    );
+    throwApiError(new Error('The server returned an invalid session.'));
   try {
     localStorage.setItem(SESSION_STORAGE_KEY, jwt);
   } catch {

@@ -1,6 +1,6 @@
 import type { RegisterOptions, UseFormReturn } from 'react-hook-form';
 
-import type { SetupFormValues } from '@/features/setup/setup.types';
+import type { SetupFormValues } from '@/features/setup/setup.schemas';
 
 export type SetupRules = {
   [K in keyof SetupFormValues]: RegisterOptions<SetupFormValues, K>;

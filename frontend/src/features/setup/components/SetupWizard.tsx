@@ -8,7 +8,7 @@ import { SetupNextStepsStep } from '@/features/setup/components/SetupNextStepsSt
 import type {
   CompleteSetupRequest,
   SetupFormValues,
-} from '@/features/setup/setup.types';
+} from '@/features/setup/setup.schemas';
 import type { SetupRules } from '@/features/setup/setup.validation';
 
 const steps = ['Language', 'Account', 'Next steps'];

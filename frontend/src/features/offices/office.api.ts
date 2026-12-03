@@ -1,10 +1,13 @@
 import type { AxiosInstance } from 'axios';
+import * as z from 'zod';
 
 import { throwApiError } from '@/api/api-error';
+import { parseApiResponse } from '@/api/validation';
+import { officeSchema } from '@/features/offices/office.schemas';
 import type {
   Office,
   SaveOfficeRequest,
-} from '@/features/offices/office.types';
+} from '@/features/offices/office.schemas';
 
 export class OfficeApi {
   private readonly api: AxiosInstance;
@@ -15,8 +18,8 @@ export class OfficeApi {
 
   public async getAll(signal: AbortSignal): Promise<Office[]> {
     try {
-      const { data } = await this.api.get<Office[]>('/offices', { signal });
-      return data;
+      const { data } = await this.api.get<unknown>('/offices', { signal });
+      return parseApiResponse(z.array(officeSchema), data);
     } catch (error) {
       throwApiError(error);
     }
@@ -24,8 +27,8 @@ export class OfficeApi {
 
   public async create(input: SaveOfficeRequest): Promise<Office> {
     try {
-      const { data } = await this.api.post<Office>('/offices', input);
-      return data;
+      const { data } = await this.api.post<unknown>('/offices', input);
+      return parseApiResponse(officeSchema, data);
     } catch (error) {
       throwApiError(error);
     }
@@ -33,8 +36,8 @@ export class OfficeApi {
 
   public async update(id: string, input: SaveOfficeRequest): Promise<Office> {
     try {
-      const { data } = await this.api.put<Office>(`/offices/${id}`, input);
-      return data;
+      const { data } = await this.api.put<unknown>(`/offices/${id}`, input);
+      return parseApiResponse(officeSchema, data);
     } catch (error) {
       throwApiError(error);
     }

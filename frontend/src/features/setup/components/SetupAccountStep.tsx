@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { useFormContext } from 'react-hook-form';
 
-import type { SetupFormValues } from '@/features/setup/setup.types';
+import type { SetupFormValues } from '@/features/setup/setup.schemas';
 import type { SetupRules } from '@/features/setup/setup.validation';
 
 interface SetupAccountStepProps {

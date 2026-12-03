@@ -1,10 +1,13 @@
 import type { AxiosInstance } from 'axios';
+import * as z from 'zod';
 
 import { throwApiError } from '@/api/api-error';
+import { parseApiResponse } from '@/api/validation';
+import { departmentSchema } from '@/features/departments/department.schemas';
 import type {
   Department,
   SaveDepartmentRequest,
-} from '@/features/departments/department.types';
+} from '@/features/departments/department.schemas';
 
 export class DepartmentApi {
   private readonly api: AxiosInstance;
@@ -15,10 +18,10 @@ export class DepartmentApi {
 
   public async getAll(signal: AbortSignal): Promise<Department[]> {
     try {
-      const { data } = await this.api.get<Department[]>('/departments', {
+      const { data } = await this.api.get<unknown>('/departments', {
         signal,
       });
-      return data;
+      return parseApiResponse(z.array(departmentSchema), data);
     } catch (error) {
       throwApiError(error);
     }
@@ -26,8 +29,8 @@ export class DepartmentApi {
 
   public async create(input: SaveDepartmentRequest): Promise<Department> {
     try {
-      const { data } = await this.api.post<Department>('/departments', input);
-      return data;
+      const { data } = await this.api.post<unknown>('/departments', input);
+      return parseApiResponse(departmentSchema, data);
     } catch (error) {
       throwApiError(error);
     }
@@ -38,11 +41,8 @@ export class DepartmentApi {
     input: SaveDepartmentRequest,
   ): Promise<Department> {
     try {
-      const { data } = await this.api.put<Department>(
-        `/departments/${id}`,
-        input,
-      );
-      return data;
+      const { data } = await this.api.put<unknown>(`/departments/${id}`, input);
+      return parseApiResponse(departmentSchema, data);
     } catch (error) {
       throwApiError(error);
     }

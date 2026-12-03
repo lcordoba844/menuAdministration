@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { ModalDialog } from '@/components/ModalDialog';
-import type { Department } from '@/features/departments/department.types';
+import type { Department } from '@/features/departments/department.schemas';
 
 interface DepartmentDeletionDialogProps {
   isOpen: boolean;

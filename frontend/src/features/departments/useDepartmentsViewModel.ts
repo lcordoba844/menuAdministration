@@ -6,7 +6,7 @@ import { DepartmentApi } from '@/features/departments/department.api';
 import type {
   Department,
   SaveDepartmentRequest,
-} from '@/features/departments/department.types';
+} from '@/features/departments/department.schemas';
 
 const listKey = ['departments'] as const;
 

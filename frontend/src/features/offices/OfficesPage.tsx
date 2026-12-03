@@ -9,7 +9,7 @@ import { OfficeList } from '@/features/offices/components/OfficeList';
 import type {
   Office,
   SaveOfficeRequest,
-} from '@/features/offices/office.types';
+} from '@/features/offices/office.schemas';
 import { useOfficesViewModel } from '@/features/offices/useOfficesViewModel';
 
 type PageAction =
