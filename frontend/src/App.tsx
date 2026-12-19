@@ -5,6 +5,7 @@ import {
   LogOut,
   Network,
   Salad,
+  UserRound,
   UtensilsCrossed,
 } from 'lucide-react';
 import type { ReactElement } from 'react';
@@ -14,6 +15,7 @@ import { useAuth } from '@/auth/auth-context';
 import { LoginPage } from '@/auth/LoginPage';
 import { DepartmentsPage } from '@/features/departments/DepartmentsPage';
 import { DietaryRestrictionsPage } from '@/features/dietary-restrictions/DietaryRestrictionsPage';
+import { DinerPage } from '@/features/diners/DinerPage';
 import { OfficesPage } from '@/features/offices/OfficesPage';
 import { SetupGate } from '@/features/setup/SetupGate';
 import { SetupPage } from '@/features/setup/SetupPage';
@@ -99,8 +101,16 @@ function AuthenticatedLayout(): ReactElement {
             `btn ${isActive ? 'btn-primary' : 'btn-outline'}`
           }
         >
+        <NavLink      
+          to="/diners/me"
+          className={({ isActive }) =>
+            `btn ${isActive ? 'btn-primary' : 'btn-outline'}`
+          }
+        >
           <Salad size={18} aria-hidden="true" />
           Dietary restrictions
+          <UserRound size={18} aria-hidden="true" />
+          My diner profile
         </NavLink>
         <button type="button" onClick={logout} className="btn btn-ghost">
           <LogOut size={18} aria-hidden="true" />
@@ -120,6 +130,7 @@ function App(): ReactElement {
         <Route element={<AuthenticatedLayout />}>
           <Route path="/offices" element={<OfficesPage />} />
           <Route path="/departments" element={<DepartmentsPage />} />
+          <Route path="/diners/me" element={<DinerPage />} />
           <Route
             path="/dietary-restrictions"
             element={<DietaryRestrictionsPage />}
