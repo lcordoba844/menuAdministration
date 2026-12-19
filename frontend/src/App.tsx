@@ -12,6 +12,8 @@ import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router';
 import { useAuth } from '@/auth/auth-context';
 import { LoginPage } from '@/auth/LoginPage';
 import { DepartmentsPage } from '@/features/departments/DepartmentsPage';
+import { MenuEditorPage } from '@/features/menus/MenuEditorPage';
+import { MenusPage } from '@/features/menus/MenusPage';
 import { OfficesPage } from '@/features/offices/OfficesPage';
 import { SetupGate } from '@/features/setup/SetupGate';
 import { SetupPage } from '@/features/setup/SetupPage';
@@ -118,15 +120,9 @@ function App(): ReactElement {
               />
             }
           />
-          <Route
-            path="/menus"
-            element={
-              <Placeholder
-                title="Menus"
-                description="Menu management is coming soon."
-              />
-            }
-          />
+          <Route path="/menus" element={<MenusPage />} />
+          <Route path="/menus/new" element={<MenuEditorPage />} />
+          <Route path="/menus/:id/edit" element={<MenuEditorPage />} />
           <Route
             path="/orders"
             element={

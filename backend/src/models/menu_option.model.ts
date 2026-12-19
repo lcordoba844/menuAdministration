@@ -60,6 +60,7 @@ export default class MenuOption extends Model {
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
+    defaultValue: 0,
     validate: {
       min: 0,
       isInt: true,
