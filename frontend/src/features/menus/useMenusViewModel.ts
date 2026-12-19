@@ -57,6 +57,7 @@ export function useMenusViewModel(): MenusViewModel {
       queryClient.setQueryData<Menu[]>(listKey, (previous = []) =>
         previous.map((item) => (item.id === updated.id ? updated : item)),
       );
+      await queryClient.invalidateQueries({ queryKey: ['orders', updated.id] });
     },
   });
   const deletion = useMutation({
@@ -66,6 +67,10 @@ export function useMenusViewModel(): MenusViewModel {
       queryClient.setQueryData<Menu[]>(listKey, (previous = []) =>
         previous.filter((item) => item.id !== id),
       );
+      await queryClient.invalidateQueries({
+        queryKey: ['orders', id],
+        refetchType: 'none',
+      });
     },
   });
 

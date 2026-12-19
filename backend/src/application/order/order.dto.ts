@@ -44,6 +44,10 @@ export class OrderResponse {
 
   @IsNullable()
   @IsString()
+  targetDinerName!: string | null;
+
+  @IsNullable()
+  @IsString()
   targetGuestName!: string | null;
 
   @IsNullable()

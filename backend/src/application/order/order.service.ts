@@ -21,6 +21,9 @@ export class OrderService {
   ): Promise<OrderResponse[]> {
     const menu = await this.validateMenu(menuId);
     const orders = await Order.findAll({
+      include: [
+        { association: 'targetDiner', attributes: ['name'], required: false },
+      ],
       where: {
         menuId,
         enabled: true,
@@ -39,6 +42,9 @@ export class OrderService {
   ): Promise<OrderResponse> {
     const menu = await this.validateMenu(menuId);
     const order = await Order.findOne({
+      include: [
+        { association: 'targetDiner', attributes: ['name'], required: false },
+      ],
       where: {
         id,
         menuId,
@@ -92,7 +98,7 @@ export class OrderService {
         lockedAt: null,
       });
 
-      return this.toResponse(order);
+      return this.toResponse(order, diner.name);
     } catch (error) {
       if (error instanceof ForeignKeyConstraintError) {
         throw new BadRequestError('An order reference does not exist');
@@ -152,6 +158,9 @@ export class OrderService {
       throw new NotFoundError('Diner not found');
     }
     const order = await Order.findOne({
+      include: [
+        { association: 'targetDiner', attributes: ['name'], required: false },
+      ],
       where: {
         id,
         menuId,
@@ -199,13 +208,17 @@ export class OrderService {
     return menuOptionId;
   }
 
-  private toResponse(order: Order): OrderResponse {
+  private toResponse(
+    order: Order,
+    dinerName: string | null = order.targetDiner?.name ?? null,
+  ): OrderResponse {
     return {
       id: order.id,
       menuId: order.menuId,
       placedByUserId: order.placedByUserId,
       targetKind: order.targetKind,
       targetDinerId: order.targetDinerId ?? null,
+      targetDinerName: dinerName,
       targetGuestName: order.targetGuestName ?? null,
       menuOptionId: order.menuOptionId ?? null,
       comment: order.comment ?? '',

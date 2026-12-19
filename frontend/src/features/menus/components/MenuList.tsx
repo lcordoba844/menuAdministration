@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { ClipboardList, Pencil, Trash2 } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 
@@ -80,6 +80,15 @@ export function MenuList({
               </p>
             )}
             <h3 className="font-semibold">Options</h3>
+            {!disabled && (
+              <Link
+                to={`/menus/${menu.id}/orders`}
+                className="btn btn-outline btn-sm self-start"
+              >
+                <ClipboardList size={16} aria-hidden="true" />
+                Orders
+              </Link>
+            )}
             {menu.options.length === 0 ? (
               <p className="text-sm text-base-content/60">
                 No options available.

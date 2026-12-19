@@ -19,6 +19,7 @@ import { DinerPage } from '@/features/diners/DinerPage';
 import { MenuEditorPage } from '@/features/menus/MenuEditorPage';
 import { MenusPage } from '@/features/menus/MenusPage';
 import { OfficesPage } from '@/features/offices/OfficesPage';
+import { OrdersPage } from '@/features/orders/OrdersPage';
 import { SetupGate } from '@/features/setup/SetupGate';
 import { SetupPage } from '@/features/setup/SetupPage';
 
@@ -150,15 +151,8 @@ function App(): ReactElement {
           <Route path="/menus" element={<MenusPage />} />
           <Route path="/menus/new" element={<MenuEditorPage />} />
           <Route path="/menus/:id/edit" element={<MenuEditorPage />} />
-          <Route
-            path="/orders"
-            element={
-              <Placeholder
-                title="Orders"
-                description="Meal orders are coming soon."
-              />
-            }
-          />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/menus/:menuId/orders" element={<OrdersPage />} />
           <Route
             path="*"
             element={
