@@ -4,6 +4,7 @@ import {
   House,
   LogOut,
   Network,
+  UserRound,
   UtensilsCrossed,
 } from 'lucide-react';
 import type { ReactElement } from 'react';
@@ -12,6 +13,7 @@ import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router';
 import { useAuth } from '@/auth/auth-context';
 import { LoginPage } from '@/auth/LoginPage';
 import { DepartmentsPage } from '@/features/departments/DepartmentsPage';
+import { DinerPage } from '@/features/diners/DinerPage';
 import { OfficesPage } from '@/features/offices/OfficesPage';
 import { SetupGate } from '@/features/setup/SetupGate';
 import { SetupPage } from '@/features/setup/SetupPage';
@@ -91,6 +93,15 @@ function AuthenticatedLayout(): ReactElement {
           <Network size={18} aria-hidden="true" />
           Departments
         </NavLink>
+        <NavLink
+          to="/diners/me"
+          className={({ isActive }) =>
+            `btn ${isActive ? 'btn-primary' : 'btn-outline'}`
+          }
+        >
+          <UserRound size={18} aria-hidden="true" />
+          My diner profile
+        </NavLink>
         <button type="button" onClick={logout} className="btn btn-ghost">
           <LogOut size={18} aria-hidden="true" />
           Sign out
@@ -109,6 +120,7 @@ function App(): ReactElement {
         <Route element={<AuthenticatedLayout />}>
           <Route path="/offices" element={<OfficesPage />} />
           <Route path="/departments" element={<DepartmentsPage />} />
+          <Route path="/diners/me" element={<DinerPage />} />
           <Route
             path="/"
             element={
