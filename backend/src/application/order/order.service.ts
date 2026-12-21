@@ -1,7 +1,13 @@
-import { BadRequestError, HttpError, NotFoundError } from 'routing-controllers';
+import {
+  BadRequestError,
+  ForbiddenError,
+  HttpError,
+  NotFoundError,
+} from 'routing-controllers';
 import { ForeignKeyConstraintError } from 'sequelize';
 import { Service } from 'typedi';
 
+import { AuthPayload } from '@/application/auth/auth.dto';
 import {
   CreateOrderRequest,
   OrderResponse,
@@ -12,19 +18,20 @@ import Menu from '@/models/menu.model';
 import MenuOption from '@/models/menu_option.model';
 import Order, { OrderTargetKind } from '@/models/order.model';
 import User from '@/models/user.model';
+import { hasPermission, Permission } from '@/shared/permissions';
 
 @Service()
 export class OrderService {
   public async getOrders(
     menuId: string,
-    userId: string,
+    auth: AuthPayload,
   ): Promise<OrderResponse[]> {
     const menu = await this.validateMenu(menuId);
     const orders = await Order.findAll({
       where: {
         menuId,
         enabled: true,
-        ...(menu.createdByUserId === userId ? {} : { placedByUserId: userId }),
+        ...this.orderVisibility(menu, auth),
       },
       order: [['createdAt', 'DESC']],
     });
@@ -35,7 +42,7 @@ export class OrderService {
   public async getOrder(
     menuId: string,
     id: string,
-    userId: string,
+    auth: AuthPayload,
   ): Promise<OrderResponse> {
     const menu = await this.validateMenu(menuId);
     const order = await Order.findOne({
@@ -43,7 +50,7 @@ export class OrderService {
         id,
         menuId,
         enabled: true,
-        ...(menu.createdByUserId === userId ? {} : { placedByUserId: userId }),
+        ...this.orderVisibility(menu, auth),
       },
     });
     if (!order) {
@@ -140,6 +147,21 @@ export class OrderService {
     await this.validateMenu(menuId, true);
 
     await order.update({ enabled: false });
+  }
+
+  private orderVisibility(
+    menu: Menu,
+    auth: AuthPayload,
+  ): { placedByUserId?: string } {
+    if (
+      hasPermission(auth.role, Permission.ViewAllOrders) ||
+      (menu.createdByUserId === auth.userId &&
+        hasPermission(auth.role, Permission.ViewOwnMenuOrders))
+    )
+      return {};
+    if (hasPermission(auth.role, Permission.ViewOwnOrders))
+      return { placedByUserId: auth.userId };
+    throw new ForbiddenError('You do not have permission to view these orders');
   }
 
   private async findOrder(
