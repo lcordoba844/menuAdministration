@@ -19,6 +19,8 @@ import {
 } from '@/application/dietary-restriction/dietary-restriction.dto';
 import { DietaryRestrictionService } from '@/application/dietary-restriction/dietary-restriction.service';
 import { Authenticated } from '@/middlewares/authenticated.decorator';
+import { RequirePermission } from '@/middlewares/require-permission.decorator';
+import { Permission } from '@/shared/permissions';
 
 @JsonController('/dietary-restrictions')
 @Authenticated()
@@ -45,6 +47,7 @@ export class DietaryRestrictionController {
   }
 
   @Post()
+  @RequirePermission(Permission.ManageDietaryRestrictions)
   @HttpCode(201)
   @OpenAPI({ summary: 'Create a new dietary restriction' })
   @ResponseSchema(DietaryRestrictionResponse)
@@ -57,6 +60,7 @@ export class DietaryRestrictionController {
   }
 
   @Put('/:id')
+  @RequirePermission(Permission.ManageDietaryRestrictions)
   @OpenAPI({ summary: 'Update a dietary restriction' })
   @ResponseSchema(DietaryRestrictionResponse)
   public async updateDietaryRestriction(
@@ -70,6 +74,7 @@ export class DietaryRestrictionController {
   }
 
   @Delete('/:id')
+  @RequirePermission(Permission.ManageDietaryRestrictions)
   @HttpCode(204)
   @OnUndefined(204)
   @OpenAPI({ summary: 'Delete a dietary restriction' })

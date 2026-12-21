@@ -20,7 +20,12 @@ export function MenusPage(): ReactElement {
   }, [viewModel.loadError, showSnackbar]);
 
   async function confirmDelete(): Promise<void> {
-    if (!deleteTarget || viewModel.isLoading) return;
+    if (
+      !deleteTarget ||
+      viewModel.isLoading ||
+      !viewModel.canDeleteMenu(deleteTarget)
+    )
+      return;
     try {
       await viewModel.deleteMenu(deleteTarget.id);
       setDeleteTarget(null);
@@ -50,21 +55,23 @@ export function MenusPage(): ReactElement {
             Browse menus and manage the ones you create.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={
-            viewModel.isLoading ||
-            deleteTarget !== null ||
-            viewModel.loadError !== null
-          }
-          onClick={() => {
-            void navigate('/menus/new');
-          }}
-        >
-          <Plus size={18} aria-hidden="true" />
-          Create menu
-        </button>
+        {viewModel.canCreateMenu && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={
+              viewModel.isLoading ||
+              deleteTarget !== null ||
+              viewModel.loadError !== null
+            }
+            onClick={() => {
+              void navigate('/menus/new');
+            }}
+          >
+            <Plus size={18} aria-hidden="true" />
+            Create menu
+          </button>
+        )}
       </header>
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-semibold">Menu directory</h2>
@@ -104,7 +111,8 @@ export function MenusPage(): ReactElement {
       {(!viewModel.isLoading || deleteTarget !== null) && viewModel.isReady && (
         <MenuList
           menus={viewModel.menus}
-          userId={viewModel.userId}
+          canEditMenu={viewModel.canEditMenu}
+          canDeleteMenu={viewModel.canDeleteMenu}
           dietaryRestrictions={viewModel.dietaryRestrictions}
           disabled={viewModel.isLoading || deleteTarget !== null}
           onDelete={setDeleteTarget}

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { useAuth } from '@/auth/auth-context';
+import { Permission } from '@/auth/permissions';
 import { DietaryRestrictionApi } from '@/features/dietary-restrictions/dietary-restriction.api';
 import type { DietaryRestriction } from '@/features/dietary-restrictions/dietary-restriction.schemas';
 import { MenuApi } from '@/features/menus/menu.api';
@@ -12,7 +13,9 @@ const listKey = ['menus'] as const;
 interface MenusViewModel {
   menus: Menu[];
   dietaryRestrictions: DietaryRestriction[];
-  userId: string | undefined;
+  canCreateMenu: boolean;
+  canEditMenu: (menu: Menu) => boolean;
+  canDeleteMenu: (menu: Menu) => boolean;
   isLoading: boolean;
   isReady: boolean;
   loadError: Error | null;
@@ -23,7 +26,7 @@ interface MenusViewModel {
 }
 
 export function useMenusViewModel(): MenusViewModel {
-  const { api, user } = useAuth();
+  const { api, user, hasPermission } = useAuth();
   const menuApi = useMemo(() => new MenuApi(api), [api]);
   const dietaryRestrictionApi = useMemo(
     () => new DietaryRestrictionApi(api),
@@ -77,7 +80,15 @@ export function useMenusViewModel(): MenusViewModel {
   return {
     menus: list.data ?? [],
     dietaryRestrictions: restrictions.data ?? [],
-    userId: user?.id,
+    canCreateMenu: hasPermission(Permission.CreateMenus),
+    canEditMenu: (menu: Menu): boolean =>
+      hasPermission(Permission.EditAnyMenu) ||
+      (menu.createdByUserId === user?.id &&
+        hasPermission(Permission.EditOwnMenus)),
+    canDeleteMenu: (menu: Menu): boolean =>
+      hasPermission(Permission.DeleteAnyMenu) ||
+      (menu.createdByUserId === user?.id &&
+        hasPermission(Permission.DeleteOwnMenus)),
     isReady: list.data !== undefined && restrictions.data !== undefined,
     isLoading:
       list.isPending ||

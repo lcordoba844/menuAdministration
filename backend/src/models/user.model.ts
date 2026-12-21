@@ -14,6 +14,7 @@ import Diner from '@/models/diner.model';
 
 export enum UserRole {
   user = 'USER',
+  menuManager = 'MENU_MANAGER',
   admin = 'ADMIN',
 }
 

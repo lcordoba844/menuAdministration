@@ -1,7 +1,17 @@
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import {
+  IsArray,
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  IsUUID,
+  MinLength,
+} from 'class-validator';
 import { JwtPayload } from 'jsonwebtoken';
 
-import type { UserRole } from '@/models/user.model';
+import { UserRole } from '@/models/user.model';
+import { IsOmittable } from '@/shared/is-omittable.decorator';
+import { Permission } from '@/shared/permissions';
 
 export interface AuthPayload extends JwtPayload {
   userId: string;
@@ -24,6 +34,10 @@ export class LoginResponse {
 }
 
 export class RegisterRequest {
+  @IsOmittable()
+  @IsEnum(UserRole)
+  role?: UserRole;
+
   @IsEmail()
   @IsNotEmpty()
   email!: string;
@@ -39,4 +53,16 @@ export class RegisterResponse {
 
   @IsString()
   email!: string;
+}
+
+export class SessionUserResponse {
+  @IsUUID(4)
+  id!: string;
+
+  @IsEnum(UserRole)
+  role!: UserRole;
+
+  @IsArray()
+  @IsEnum(Permission, { each: true })
+  permissions!: Permission[];
 }

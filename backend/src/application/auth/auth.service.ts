@@ -10,7 +10,7 @@ import {
   RegisterResponse,
 } from '@/application/auth/auth.dto';
 import { environment } from '@/config/environment';
-import User from '@/models/user.model';
+import User, { UserRole } from '@/models/user.model';
 
 @Service()
 export class AuthService {
@@ -44,6 +44,7 @@ export class AuthService {
 
   public async createAccount(
     request: RegisterRequest,
+    createdBy: string,
   ): Promise<RegisterResponse> {
     const existingUser = await User.findOne({
       where: { email: request.email },
@@ -58,6 +59,8 @@ export class AuthService {
     const user = await User.create({
       email: request.email,
       password,
+      role: request.role ?? UserRole.user,
+      createdBy,
     });
 
     return {

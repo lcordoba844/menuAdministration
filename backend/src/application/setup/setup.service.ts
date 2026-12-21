@@ -51,7 +51,7 @@ export class SetupService {
         {
           email: request.email,
           password,
-          role: UserRole.user,
+          role: UserRole.admin,
           enabled: true,
         },
         { transaction },

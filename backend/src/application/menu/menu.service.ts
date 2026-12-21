@@ -6,6 +6,7 @@ import {
 import { ForeignKeyConstraintError, Op } from 'sequelize';
 import { Service } from 'typedi';
 
+import { AuthPayload } from '@/application/auth/auth.dto';
 import {
   CreateMenuRequest,
   MenuResponse,
@@ -18,6 +19,7 @@ import Menu from '@/models/menu.model';
 import MenuOption from '@/models/menu_option.model';
 import Order from '@/models/order.model';
 import User from '@/models/user.model';
+import { hasPermission, Permission } from '@/shared/permissions';
 
 @Service()
 export class MenuService {
@@ -101,10 +103,15 @@ export class MenuService {
 
   public async updateMenu(
     id: string,
-    userId: string,
+    auth: AuthPayload,
     request: UpdateMenuRequest,
   ): Promise<MenuResponse> {
-    const menu = await this.findOwnedMenu(id, userId);
+    const menu = await this.findManageableMenu(
+      id,
+      auth,
+      Permission.EditOwnMenus,
+      Permission.EditAnyMenu,
+    );
     if (request.options !== undefined) {
       this.validateOptions(menu.options, request.options);
       await this.validateRestrictions(request.options);
@@ -195,8 +202,13 @@ export class MenuService {
     });
   }
 
-  public async deleteMenu(id: string, userId: string): Promise<void> {
-    const menu = await this.findOwnedMenu(id, userId);
+  public async deleteMenu(id: string, auth: AuthPayload): Promise<void> {
+    const menu = await this.findManageableMenu(
+      id,
+      auth,
+      Permission.DeleteOwnMenus,
+      Permission.DeleteAnyMenu,
+    );
 
     await sequelize.transaction(async (transaction) => {
       await Order.update(
@@ -256,10 +268,23 @@ export class MenuService {
     }
   }
 
-  private async findOwnedMenu(id: string, userId: string): Promise<Menu> {
+  private async findManageableMenu(
+    id: string,
+    auth: AuthPayload,
+    ownPermission: Permission,
+    anyPermission: Permission,
+  ): Promise<Menu> {
     const menu = await this.findMenu(id);
-    if (menu.createdByUserId !== userId) {
-      throw new ForbiddenError('Only the menu creator can modify this menu');
+    if (
+      !hasPermission(auth.role, anyPermission) &&
+      !(
+        menu.createdByUserId === auth.userId &&
+        hasPermission(auth.role, ownPermission)
+      )
+    ) {
+      throw new ForbiddenError(
+        'You do not have permission to modify this menu',
+      );
     }
 
     return menu;

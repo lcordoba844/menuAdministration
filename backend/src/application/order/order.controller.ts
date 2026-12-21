@@ -23,6 +23,8 @@ import {
   Authenticated,
   AuthenticatedRequest,
 } from '@/middlewares/authenticated.decorator';
+import { RequirePermission } from '@/middlewares/require-permission.decorator';
+import { Permission } from '@/shared/permissions';
 
 @JsonController('/menus/:menuId/orders')
 @Authenticated()
@@ -39,7 +41,7 @@ export class OrderController {
     @Param('menuId') menuId: string,
     @Req() request: AuthenticatedRequest,
   ): Promise<OrderResponse[]> {
-    return await this.orderService.getOrders(menuId, request.auth.userId);
+    return await this.orderService.getOrders(menuId, request.auth);
   }
 
   @Get('/:id')
@@ -52,10 +54,11 @@ export class OrderController {
     @Param('id') id: string,
     @Req() request: AuthenticatedRequest,
   ): Promise<OrderResponse> {
-    return await this.orderService.getOrder(menuId, id, request.auth.userId);
+    return await this.orderService.getOrder(menuId, id, request.auth);
   }
 
   @Post()
+  @RequirePermission(Permission.PlaceOwnOrders)
   @HttpCode(201)
   @OpenAPI({ summary: 'Create a self-order for the authenticated user' })
   @ResponseSchema(OrderResponse)
@@ -72,6 +75,7 @@ export class OrderController {
   }
 
   @Put('/:id')
+  @RequirePermission(Permission.UpdateOwnOrders)
   @OpenAPI({ summary: 'Update a self-order for the authenticated user' })
   @ResponseSchema(OrderResponse)
   public async updateOrder(
@@ -89,6 +93,7 @@ export class OrderController {
   }
 
   @Delete('/:id')
+  @RequirePermission(Permission.CancelOwnOrders)
   @HttpCode(204)
   @OnUndefined(204)
   @OpenAPI({ summary: 'Delete a self-order for the authenticated user' })

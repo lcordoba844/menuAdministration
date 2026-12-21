@@ -24,6 +24,7 @@ export function DinerPage(): ReactElement {
   }, [viewModel.loadError, showSnackbar]);
 
   async function save(data: SaveDinerInput): Promise<void> {
+    if (!viewModel.canEditProfile) return;
     if ((action !== 'create' && action !== 'edit') || viewModel.isLoading)
       return;
     try {
@@ -47,6 +48,7 @@ export function DinerPage(): ReactElement {
   }
 
   async function confirmDelete(): Promise<void> {
+    if (!viewModel.canDeleteProfile) return;
     if (action !== 'delete' || viewModel.isLoading) return;
     try {
       await viewModel.deleteDiner();
@@ -128,24 +130,30 @@ export function DinerPage(): ReactElement {
               dietaryRestrictions={viewModel.dietaryRestrictions}
             />
             <div className="flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => setAction('edit')}
-                disabled={viewModel.isLoading || action !== null || !hasChoices}
-              >
-                <Pencil size={16} aria-hidden="true" />
-                Edit profile
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline btn-error"
-                onClick={() => setAction('delete')}
-                disabled={viewModel.isLoading || action !== null}
-              >
-                <Trash2 size={16} aria-hidden="true" />
-                Delete profile
-              </button>
+              {viewModel.canEditProfile && (
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => setAction('edit')}
+                  disabled={
+                    viewModel.isLoading || action !== null || !hasChoices
+                  }
+                >
+                  <Pencil size={16} aria-hidden="true" />
+                  Edit profile
+                </button>
+              )}
+              {viewModel.canDeleteProfile && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-error"
+                  onClick={() => setAction('delete')}
+                  disabled={viewModel.isLoading || action !== null}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                  Delete profile
+                </button>
+              )}
             </div>
           </>
         ) : (
@@ -158,7 +166,7 @@ export function DinerPage(): ReactElement {
                 ? 'This account cannot create another diner profile from the application.'
                 : 'Create your profile to use it when placing meal orders.'}
             </p>
-            {!wasDeleted && (
+            {!wasDeleted && viewModel.canEditProfile && (
               <button
                 type="button"
                 className="btn btn-primary mt-5"

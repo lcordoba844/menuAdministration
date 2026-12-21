@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { useAuth } from '@/auth/auth-context';
+import { Permission } from '@/auth/permissions';
 import { DepartmentApi } from '@/features/departments/department.api';
 import type { Department } from '@/features/departments/department.schemas';
 import { DietaryRestrictionApi } from '@/features/dietary-restrictions/dietary-restriction.api';
@@ -15,6 +16,8 @@ const profileKey = ['diner', 'me'] as const;
 
 interface DinerViewModel {
   diner: Diner | null;
+  canEditProfile: boolean;
+  canDeleteProfile: boolean;
   offices: Office[];
   departments: Department[];
   dietaryRestrictions: DietaryRestriction[];
@@ -27,7 +30,7 @@ interface DinerViewModel {
 }
 
 export function useDinerViewModel(): DinerViewModel {
-  const { api } = useAuth();
+  const { api, hasPermission } = useAuth();
   const dinerApi = useMemo(() => new DinerApi(api), [api]);
   const officeApi = useMemo(() => new OfficeApi(api), [api]);
   const departmentApi = useMemo(() => new DepartmentApi(api), [api]);
@@ -83,6 +86,8 @@ export function useDinerViewModel(): DinerViewModel {
 
   return {
     diner: profile.data ?? null,
+    canEditProfile: hasPermission(Permission.EditOwnDinerProfile),
+    canDeleteProfile: hasPermission(Permission.DeleteOwnDinerProfile),
     offices: offices.data ?? [],
     departments: departments.data ?? [],
     dietaryRestrictions: dietaryRestrictions.data ?? [],

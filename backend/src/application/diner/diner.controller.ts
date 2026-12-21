@@ -22,6 +22,8 @@ import {
   Authenticated,
   AuthenticatedRequest,
 } from '@/middlewares/authenticated.decorator';
+import { RequirePermission } from '@/middlewares/require-permission.decorator';
+import { Permission } from '@/shared/permissions';
 
 @JsonController('/diners')
 @Authenticated()
@@ -30,6 +32,7 @@ export class DinerController {
   constructor(private readonly dinerService: DinerService) {}
 
   @Get('/me')
+  @RequirePermission(Permission.ViewOwnDinerProfile)
   @OpenAPI({ summary: 'Get the diner profile for the authenticated user' })
   @ResponseSchema(DinerResponse)
   public async getDiner(
@@ -39,6 +42,7 @@ export class DinerController {
   }
 
   @Post()
+  @RequirePermission(Permission.EditOwnDinerProfile)
   @HttpCode(201)
   @OpenAPI({ summary: 'Create a diner profile for the authenticated user' })
   @ResponseSchema(DinerResponse)
@@ -50,6 +54,7 @@ export class DinerController {
   }
 
   @Put('/me')
+  @RequirePermission(Permission.EditOwnDinerProfile)
   @OpenAPI({ summary: 'Update the diner profile for the authenticated user' })
   @ResponseSchema(DinerResponse)
   public async updateDiner(
@@ -60,6 +65,7 @@ export class DinerController {
   }
 
   @Delete('/me')
+  @RequirePermission(Permission.DeleteOwnDinerProfile)
   @HttpCode(204)
   @OnUndefined(204)
   @OpenAPI({ summary: 'Delete the diner profile for the authenticated user' })
