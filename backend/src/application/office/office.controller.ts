@@ -19,6 +19,8 @@ import {
 } from '@/application/office/office.dto';
 import { OfficeService } from '@/application/office/office.service';
 import { Authenticated } from '@/middlewares/authenticated.decorator';
+import { RequirePermission } from '@/middlewares/require-permission.decorator';
+import { Permission } from '@/shared/permissions';
 
 @JsonController('/offices')
 @Authenticated()
@@ -34,6 +36,7 @@ export class OfficeController {
   }
 
   @Post()
+  @RequirePermission(Permission.ManageOffices)
   @HttpCode(201)
   @OpenAPI({ summary: 'Create a new office' })
   @ResponseSchema(OfficeResponse)
@@ -44,6 +47,7 @@ export class OfficeController {
   }
 
   @Put('/:id')
+  @RequirePermission(Permission.ManageOffices)
   @OpenAPI({ summary: 'Update an office' })
   @ResponseSchema(OfficeResponse)
   public async updateOffice(
@@ -54,6 +58,7 @@ export class OfficeController {
   }
 
   @Delete('/:id')
+  @RequirePermission(Permission.ManageOffices)
   @HttpCode(204)
   @OnUndefined(204)
   @OpenAPI({ summary: 'Delete an office' })

@@ -19,6 +19,8 @@ import {
 } from '@/application/department/department.dto';
 import { DepartmentService } from '@/application/department/department.service';
 import { Authenticated } from '@/middlewares/authenticated.decorator';
+import { RequirePermission } from '@/middlewares/require-permission.decorator';
+import { Permission } from '@/shared/permissions';
 
 @JsonController('/departments')
 @Authenticated()
@@ -43,6 +45,7 @@ export class DepartmentController {
   }
 
   @Post()
+  @RequirePermission(Permission.ManageDepartments)
   @HttpCode(201)
   @OpenAPI({ summary: 'Create a new department' })
   @ResponseSchema(DepartmentResponse)
@@ -53,6 +56,7 @@ export class DepartmentController {
   }
 
   @Put('/:id')
+  @RequirePermission(Permission.ManageDepartments)
   @OpenAPI({ summary: 'Update a department' })
   @ResponseSchema(DepartmentResponse)
   public async updateDepartment(
@@ -63,6 +67,7 @@ export class DepartmentController {
   }
 
   @Delete('/:id')
+  @RequirePermission(Permission.ManageDepartments)
   @HttpCode(204)
   @OnUndefined(204)
   @OpenAPI({ summary: 'Delete a department' })
