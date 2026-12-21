@@ -1,11 +1,14 @@
 import type { AxiosInstance } from 'axios';
 import { createContext, useContext } from 'react';
 
-import type { Session } from '@/auth/session';
+import type { SessionUser } from '@/auth/auth.schemas';
+import type { Permission } from '@/auth/permissions';
 
 export interface AuthContextValue {
   status: 'authenticated' | 'unauthenticated';
-  user: Session['user'] | null;
+  user: SessionUser | null;
+  hasPermission: (permission: Permission) => boolean;
+  refreshSession: () => Promise<void>;
   api: AxiosInstance;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;

@@ -11,6 +11,7 @@ import { configureAuth, createApiClient, publicApi } from '@/api/client';
 import { QueryProvider } from '@/api/QueryProvider';
 import { AuthContext } from '@/auth/auth-context';
 import { AuthApi } from '@/auth/auth.api';
+import { Permission } from '@/auth/permissions';
 import {
   clearSession,
   readSession,
@@ -18,6 +19,8 @@ import {
   SESSION_STORAGE_KEY,
 } from '@/auth/session';
 import type { Session } from '@/auth/session';
+import { SessionStatus } from '@/auth/SessionStatus';
+import { useSessionUser } from '@/auth/useSessionUser';
 
 export function AuthProvider({
   children,
@@ -61,6 +64,11 @@ export function AuthProvider({
   // Each provider owns its API client and session callbacks.
   const [api] = useState(createApiClient);
   const [authApi] = useState(() => new AuthApi(publicApi));
+  const { user, isError, refreshSession } = useSessionUser(
+    api,
+    session?.user.id,
+    sessionGeneration,
+  );
 
   useLayoutEffect(
     () => configureAuth(api, syncSession, handleUnauthorized),
@@ -76,18 +84,21 @@ export function AuthProvider({
         syncSession();
       }
     };
+    const onFocus = (): void => {
+      if (syncSession()?.jwt === session?.jwt) void refreshSession();
+    };
     const onVisible = (): void => {
-      if (document.visibilityState === 'visible') syncSession();
+      if (document.visibilityState === 'visible') onFocus();
     };
     window.addEventListener('storage', onStorage);
-    window.addEventListener('focus', syncSession);
+    window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisible);
     return (): void => {
       window.removeEventListener('storage', onStorage);
-      window.removeEventListener('focus', syncSession);
+      window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [syncSession]);
+  }, [syncSession, session, refreshSession]);
 
   useEffect(() => {
     if (!session) return;
@@ -107,17 +118,41 @@ export function AuthProvider({
     updateSession(saveSession(jwt));
   }
 
+  const hasPermission = useCallback(
+    (permission: Permission): boolean =>
+      user?.permissions.includes(permission) ?? false,
+    [user],
+  );
+
+  if (session && !user) {
+    return (
+      <SessionStatus
+        isError={isError}
+        onRetry={refreshSession}
+        onLogout={logout}
+      />
+    );
+  }
+
+  const cacheKey = JSON.stringify([
+    sessionGeneration,
+    user?.role,
+    Object.values(Permission).filter(hasPermission),
+  ]);
+
   return (
     <AuthContext.Provider
       value={{
         status: session ? 'authenticated' : 'unauthenticated',
-        user: session?.user ?? null,
+        user,
+        hasPermission,
+        refreshSession,
         api,
         login,
         logout,
       }}
     >
-      <QueryProvider key={sessionGeneration}>{children}</QueryProvider>
+      <QueryProvider key={cacheKey}>{children}</QueryProvider>
     </AuthContext.Provider>
   );
 }
