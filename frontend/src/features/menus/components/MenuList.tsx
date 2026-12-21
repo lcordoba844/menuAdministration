@@ -8,7 +8,8 @@ import type { Menu } from '@/features/menus/menu.schemas';
 
 interface MenuListProps {
   menus: Menu[];
-  userId: string | undefined;
+  canEditMenu: (menu: Menu) => boolean;
+  canDeleteMenu: (menu: Menu) => boolean;
   dietaryRestrictions: DietaryRestriction[];
   disabled: boolean;
   onDelete: (menu: Menu) => void;
@@ -16,7 +17,8 @@ interface MenuListProps {
 
 export function MenuList({
   menus,
-  userId,
+  canEditMenu,
+  canDeleteMenu,
   dietaryRestrictions,
   disabled,
   onDelete,
@@ -26,7 +28,7 @@ export function MenuList({
       <div className="rounded-box border border-dashed border-base-300 p-10 text-center">
         <h2 className="text-lg font-semibold">No menus yet</h2>
         <p className="mt-2 text-base-content/60">
-          Create a menu to add meal options.
+          Menus will appear here when they are created.
         </p>
       </div>
     );
@@ -49,9 +51,9 @@ export function MenuList({
                   Order deadline: {new Date(menu.deadlineAt).toLocaleString()}
                 </p>
               </div>
-              {menu.createdByUserId === userId && (
+              {(canEditMenu(menu) || canDeleteMenu(menu)) && (
                 <div className="flex gap-2">
-                  {!disabled && (
+                  {!disabled && canEditMenu(menu) && (
                     <Link
                       to={`/menus/${menu.id}/edit`}
                       className="btn btn-ghost btn-sm"
@@ -61,16 +63,18 @@ export function MenuList({
                       Edit
                     </Link>
                   )}
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm text-error"
-                    disabled={disabled}
-                    onClick={() => onDelete(menu)}
-                    aria-label={`Delete ${menu.title}`}
-                  >
-                    <Trash2 size={16} aria-hidden="true" />
-                    Delete
-                  </button>
+                  {canDeleteMenu(menu) && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm text-error"
+                      disabled={disabled}
+                      onClick={() => onDelete(menu)}
+                      aria-label={`Delete ${menu.title}`}
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                      Delete
+                    </button>
+                  )}
                 </div>
               )}
             </header>

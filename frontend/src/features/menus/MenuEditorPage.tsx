@@ -17,9 +17,10 @@ export function MenuEditorPage(): ReactElement {
     if (viewModel.isLoading) return;
     try {
       if (id) {
-        if (!menu || menu.createdByUserId !== viewModel.userId) return;
+        if (!menu || !viewModel.canEditMenu(menu)) return;
         await viewModel.updateMenu({ id, data });
       } else {
+        if (!viewModel.canCreateMenu) return;
         await viewModel.createMenu(data);
       }
       showSnackbar('success', id ? 'Menu updated.' : 'Menu created.');
@@ -70,11 +71,11 @@ export function MenuEditorPage(): ReactElement {
         </Link>
       </section>
     );
-  if (menu && menu.createdByUserId !== viewModel.userId)
+  if (menu && !viewModel.canEditMenu(menu))
     return (
       <section className="space-y-4">
         <h1 className="text-2xl font-bold">
-          Only the creator can edit this menu.
+          You do not have permission to edit this menu.
         </h1>
         <Link to="/menus" className="btn btn-outline">
           Back to menus
