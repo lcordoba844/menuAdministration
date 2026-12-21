@@ -23,6 +23,8 @@ import {
   Authenticated,
   AuthenticatedRequest,
 } from '@/middlewares/authenticated.decorator';
+import { RequirePermission } from '@/middlewares/require-permission.decorator';
+import { Permission } from '@/shared/permissions';
 
 @JsonController('/menus')
 @Authenticated()
@@ -31,6 +33,7 @@ export class MenuController {
   constructor(private readonly menuService: MenuService) {}
 
   @Get()
+  @RequirePermission(Permission.ViewMenus)
   @OpenAPI({ summary: 'Get all menus' })
   @ResponseSchema(MenuResponse, { isArray: true })
   public async getMenus(): Promise<MenuResponse[]> {
@@ -38,6 +41,7 @@ export class MenuController {
   }
 
   @Get('/:id')
+  @RequirePermission(Permission.ViewMenus)
   @OpenAPI({ summary: 'Get a menu' })
   @ResponseSchema(MenuResponse)
   public async getMenu(@Param('id') id: string): Promise<MenuResponse> {
@@ -45,6 +49,7 @@ export class MenuController {
   }
 
   @Post()
+  @RequirePermission(Permission.CreateMenus)
   @HttpCode(201)
   @OpenAPI({ summary: 'Create a new menu with its options' })
   @ResponseSchema(MenuResponse)
@@ -65,7 +70,7 @@ export class MenuController {
     @Req() request: AuthenticatedRequest,
     @Body() body: UpdateMenuRequest,
   ): Promise<MenuResponse> {
-    return await this.menuService.updateMenu(id, request.auth.userId, body);
+    return await this.menuService.updateMenu(id, request.auth, body);
   }
 
   @Delete('/:id')
@@ -76,6 +81,6 @@ export class MenuController {
     @Param('id') id: string,
     @Req() request: AuthenticatedRequest,
   ): Promise<void> {
-    await this.menuService.deleteMenu(id, request.auth.userId);
+    await this.menuService.deleteMenu(id, request.auth);
   }
 }
